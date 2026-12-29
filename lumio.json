@@ -1,0 +1,54 @@
+{
+  "entry": "index.html",
+  "engine": false,
+  "locales": [
+    "zh-CN"
+  ],
+  "defaultLocale": "zh-CN",
+  "sandbox": [
+    "allow-downloads"
+  ],
+  "capabilities": [
+    "identity.basic",
+    "identity.profile",
+    "save",
+    "achievement"
+  ],
+  "network": {
+    "connect": [
+      "https://lumio-ws.lumiogames.cn",
+      "wss://lumio-ws.lumiogames.cn"
+    ]
+  },
+  "data": {
+    "slots": {
+      "resident": {
+        "maxBytes": 32768,
+        "maxKeys": 128,
+        "maxDepth": 6,
+        "writer": "player",
+        "visibility": "self"
+      }
+    }
+  },
+  "achievements": {
+    "stamp_gate": {
+      "writer": "player"
+    },
+    "stamp_axis": {
+      "writer": "player"
+    },
+    "stamp_office": {
+      "writer": "player"
+    },
+    "stamp_food": {
+      "writer": "player"
+    },
+    "stamp_gym": {
+      "writer": "player"
+    },
+    "stamp_all_five": {
+      "writer": "player"
+    }
+  }
+}

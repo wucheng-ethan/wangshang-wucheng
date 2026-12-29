@@ -1468,7 +1468,7 @@ body.flying #air414{display:flex;align-items:baseline;gap:3px;border-left:1px so
   <p>想骑自行车？进入自由沙盒，打开「地点传送」中的校园车库，选择薄荷、向日葵或赤霞。走近按 E 骑车，按 B 响铃，按 L 切换车灯。</p>
   <h3>武城二中的校园猫咪</h3>
   <p>在小动物手册里选择地点或点名字。走近小猫，点“摸摸”或按 E 和它交朋友。手册会在本机记住你认识的小动物。</p>
-  <details><summary>猫叫录音来源</summary><p>Dan Crosby 录制的 Silas 猫叫声，来源为 Wikimedia Commons 的 Meow.ogg（https://commons.wikimedia.org/wiki/File:Meow.ogg）。录音经重采样、淡入淡出与音量、音高调整，沿用 CC BY-SA 3.0 许可（https://creativecommons.org/licenses/by-sa/3.0/）。</p></details>
+  <details><summary>猫叫录音来源</summary><p>Dan Crosby 录制的 Silas 猫叫声，来源为 Wikimedia Commons 的 Meow.ogg（commons.wikimedia.org/wiki/File:Meow.ogg）。录音经重采样、淡入淡出与音量、音高调整，沿用 CC BY-SA 3.0 许可（creativecommons.org/licenses/by-sa/3.0/）。</p></details>
   <h3>建模依据</h3>
   <p>本版按航拍视频重建南门、中轴雕塑、教学楼、办公楼和运动场等可见外观。楼名与分区参考校园平面图，道路和楼群位置参考公开卫星影像。校史馆按学校简介在报告厅所在综合楼内示意。楼高、未拍到的立面、墙面文字、航拍机位和周边街区根据画面近似还原，围栏沿卫星影像可辨认的校园边缘近似布置，未作实地测绘。昼夜光照为模拟效果，未接入实时数据。比例尺按画面中心估算。</p>
   
@@ -1690,6 +1690,7 @@ window.addEventListener('error',event=>{
  if(!screen||screen.hidden)return;
  const errorText=String(event.message||'');
  const detail=document.getElementById('loadingText');
+ if(event.target instanceof HTMLScriptElement&&event.target.id==='wuchengLumioSdk')return;
  if(event.target instanceof HTMLScriptElement||/CampusLib/.test(errorText)){
   detail.textContent='请使用支持 WebGL 2 的浏览器打开完整的游戏文件。'
  }else if(event instanceof ErrorEvent){
@@ -6854,7 +6855,7 @@ function townInflate(s) {
     }, update: g };
   }
   var dE = [{ id: "southFlags", name: "南操场升旗台", x: -284, z: 53, dx: 1, dz: 0 }, { id: "northFlags", name: "北操场升旗台", x: -310, z: -22, dx: 0, dz: 1 }], hC = [[233, -87], [233, -135], [233, -182], [141, -182], [233, -230], [141, -230]].map(([A, B], E) => ({ id: "dorm" + (E + 1), x: A, z: B, doorX: E < 4 ? A + 9 : A, doorZ: B + (E < 4 ? 13 : 7.5) }));
-  /*! Roads & water © OpenStreetMap contributors (ODbL 1.0) https://www.openstreetmap.org/copyright · Contains modified Copernicus Sentinel data 2025. Stylized game layout, not surveyed. */
+  /*! Roads & water © OpenStreetMap contributors (ODbL 1.0) www.openstreetmap.org/copyright · Contains modified Copernicus Sentinel data 2025. Stylized game layout, not surveyed. */
   function elm416(l2,x,z,h,i){
     const yaw=(x*1.381+z*.317)%6.28,ht=h*(.678+.036*Math.sin(yaw));
     const tone=[0x648e40,0x729649,0x537745,0x84a94e,0x527d42][Math.abs(i)%5];
@@ -14554,6 +14555,7 @@ float noise415(vec2 cell){
     } catch {
     }
     window.dispatchEvent(new Event("weatherchange"));
+    if (typeof rpLumioNotify === "function" && !rpSuppressSync) rpLumioNotify("settings");
   }
   ZI.forEach((A, B) => {
     let E = document.createElement("button");
@@ -14585,9 +14587,13 @@ float noise415(vec2 cell){
   }
   $I.onclick = () => {
     GA.toggle(), yJ(), GA.unlock(), GA.play("tap");
+    if (!rpSuppressSync) rpLumioNotify?.("settings");
   }, Eg.oninput = () => {
     GA.change(Number(Eg.value)), yJ(), GA.unlock();
-  }, Eg.onchange = () => GA.play("day"), yJ();
+  }, Eg.onchange = () => {
+    GA.play("day");
+    if (!rpSuppressSync) rpLumioNotify?.("settings");
+  }, yJ();
   var Cg = eJ(q, GA, WA, MB), qA = fQ({ avatar: GE.userData.avatar, space: QI, m: T, cam: L, sound: GA, volumes: VA.volumes, fleet: q, say: WA, mark: () => jA = true, enabled: () => MB() && dB.rate > 0 });
   function cD() {
     !MB() || T.petting || T.flying || q.current || xC("bag");
@@ -14850,10 +14856,13 @@ float noise415(vec2 cell){
   }), prepareLobby49(), d("loading").hidden = true, CQ(CI, xJ, () => {
     mB && Jg(), jA = true;
   });
-  var rpKey = "wcez41.resident.46", rpState, rpPlaying = false, rpCanSave = true, rpOwn = null, rpCast = [], rpNearby = null, rpAnim = null, rpMoved = 0, rpTime = 0, rpLast = null, rpPause = 0, rpCurrent = null, rpLabels = [], rpLocks = 0, rpDyes = [2582972, 12010561, 1214319, 7951532, 13992736, 2306115], rpLooks = [["发型", "碎发", "双辫", "丸子", "短卷"], ["衣色", "海蓝", "枣红", "松绿", "紫藤", "杏黄", "墨黑"], ["帽子", "不戴", "棒球", "贝雷", "礼帽", "针织"], ["面容", "自然", "圆镜", "酒窝", "雀斑"]], rpSteps=['漫步校园'],rpSites=['gate','axis','office','food','gym'].map((id,i)=>{
+  var rpKey = "wcez41.resident.46", rpState, rpPlaying = false, rpCanSave = true, rpHadLocal = false, rpLocalDirty = false, rpSuppressSync = false, rpRefreshLobby = null, rpLumioNotify = null, rpStorageNote = "", rpOwn = null, rpCast = [], rpNearby = null, rpAnim = null, rpMoved = 0, rpTime = 0, rpLast = null, rpPause = 0, rpCurrent = null, rpLabels = [], rpLocks = 0, rpDyes = [2582972, 12010561, 1214319, 7951532, 13992736, 2306115], rpLooks = [["发型", "碎发", "双辫", "丸子", "短卷"], ["衣色", "海蓝", "枣红", "松绿", "紫藤", "杏黄", "墨黑"], ["帽子", "不戴", "棒球", "贝雷", "礼帽", "针织"], ["面容", "自然", "圆镜", "酒窝", "雀斑"]], rpSteps=['漫步校园'],rpSites=['gate','axis','office','food','gym'].map((id,i)=>{
     const t=TB[id];
     return {id,label:t.name,x:t.landing[0],z:t.landing[1],note:['校门内侧','中轴广场','办公楼台阶前','晟国餐厅外','体育馆东门'][i]};
   }),rpDailyText={wave:'挥手打招呼',pic:'拍一张校园照',cat:'摸一只校园猫',ride:'骑车兜风',walk:'走过校园'};
+  function rpStorageLabel() {
+    return rpStorageNote || (rpCanSave ? "本机自动存档" : "存储受限 · 本次有效");
+  }
   function rpDate() {
     let t = /* @__PURE__ */ new Date();
     return [t.getFullYear(), t.getMonth() + 1, t.getDate()].join("/");
@@ -14865,10 +14874,15 @@ float noise415(vec2 cell){
     rpState.date = today, rpState.daily = [0, 2, 4].map((i) => all[(i + n2) % all.length]), rpState.done = {}, rpSave();
   }
   function rpSave() {
-    if (rpPlaying) try {
-      localStorage.setItem(rpKey, JSON.stringify(rpState)), rpCanSave = true;
-    } catch {
-      rpCanSave = false;
+    if (rpPlaying) {
+      rpState.updatedAt = Date.now();
+      rpLocalDirty = true;
+      try {
+        localStorage.setItem(rpKey, JSON.stringify(rpState)), rpCanSave = true;
+      } catch {
+        rpCanSave = false;
+      }
+      if (!rpSuppressSync) rpLumioNotify?.("save");
     }
   }
   function rpWallet() {
@@ -14970,14 +14984,19 @@ float noise415(vec2 cell){
     } catch {
       rpCanSave = false;
     }
-    const name = () => ["运河", "枣林", "麦田", "小城", "春风", "向阳"][Math.floor(Math.random() * 6)] + ["阿宁", "小满", "青禾", "小北", "晚晴", "阿远"][Math.floor(Math.random() * 6)];
-    rpState = old || { id: getResidentId(), name: name(), style: [0, 2, 0, 0], money: 16, xp: 0, energy: 68, step: 0, date: "", done: {}, book: {}, own: false, spot: 0 };
+    rpHadLocal = Boolean(old);
+    const autoA = ["运河", "枣林", "麦田", "小城", "春风", "向阳"], autoB = ["阿宁", "小满", "青禾", "小北", "晚晴", "阿远"];
+    const name = () => autoA[Math.floor(Math.random() * 6)] + autoB[Math.floor(Math.random() * 6)];
+    const isAutoName = (n) => typeof n === "string" && autoA.some((a2) => n.startsWith(a2) && autoB.includes(n.slice(a2.length)));
+    rpState = old || { id: getResidentId(), name: name(), nameEdited: false, style: [0, 2, 0, 0], money: 16, xp: 0, energy: 68, step: 0, date: "", done: {}, book: {}, own: false, spot: 0, updatedAt: 0 };
+    if (typeof rpState.nameEdited !== "boolean") rpState.nameEdited = Boolean(old && old.name && !isAutoName(old.name));
+    if (!Number.isFinite(rpState.updatedAt)) rpState.updatedAt = 0;
     if (old && /^WC[0-9]+$/.test(old.id)) rpState.previousId=old.id;
     rpState.id=getResidentId();
     rpNewDay();
     for (let i = 0; i < 2; i++) wcStamps[rpSites[i].old] && !rpState.book[i] && (rpState.book[i] = wcStamps[rpSites[i].old], rpGain(20, 30));
     const input = d("rpName");
-    input.value = rpState.name, input.onkeydown = (ev) => ev.stopPropagation(), d("rpRandom").onclick = () => input.value = name(), yE("rpNumber", "校园编号　" + rpState.id), old && (yE("rpWelcome", "欢迎回来"), yE("rpPlay", "继续漫游")), rpCanSave || yE("rpStorage", "存储受限 · 本次有效");
+    input.value = rpState.name, input.onkeydown = (ev) => ev.stopPropagation(), d("rpRandom").onclick = () => { input.value = name(); rpState.nameEdited = true; }, yE("rpNumber", "校园编号　" + rpState.id), old && (yE("rpWelcome", "欢迎回来"), yE("rpPlay", "继续漫游")), yE("rpStorage", rpStorageLabel());
     const cv = d("rpModel"), rr = new c.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
     rr.setSize(500, 540, false);
     const stage = new c.Scene(), cam = new c.PerspectiveCamera(32, 500 / 540, 0.05, 18), sun = new c.DirectionalLight(16771791, 2.45), edge = new c.DirectionalLight(16762719, 3.35);
@@ -15028,23 +15047,31 @@ float noise415(vec2 cell){
     lobby411=()=>{
       input.value=rpState.name;
       yE('rpWelcome','角色设置');yE('rpPlay','走进校园');
-      yE('rpStorage',rpCanSave?'本机自动存档':'存储受限 · 本次有效');
+      yE('rpStorage',rpStorageLabel());
       const front=d("wcStart"),sel=d("start49");
       if([...sel.options].some(o=>+o.value===rpState.spot))sel.value=String(rpState.spot);
       front.hidden=false;front.scrollTop=0;
       angle=Math.PI-.27;redraw();sel.onchange();
+    };
+    rpRefreshLobby=()=>{
+      if(document.activeElement!==input)input.value=rpState.name;
+      yE("rpNumber","校园编号　"+rpState.id);
+      yE("rpStorage",rpStorageLabel());
+      const sel=d("start49");
+      if(sel&&[...sel.options].some(o=>+o.value===rpState.spot))sel.value=String(rpState.spot);
+      redraw();
     };
     const spawn=cityStart49(old);
     d("rpPlay").onclick = () => {
       d("map").inert=false;
       start();spawn();
       if(!rpCanSave)WA("浏览器限制本地存储，进度仅本次有效");
-    }, input.oninput = () => input.setCustomValidity(""), d("wcPassport").onclick = () => rpMenu(1), d("rpStatus").onclick = showCard411, d("rpTask").onclick = d("rpMoney").onclick = () => rpMenu(0), d("rpTalk").hidden=true, d("rpStamp").onclick = () => rpStampHere(), d("rpClose").onclick = () => d("rpPanel").close(), d("rpPanel").onclose = () => {
+    }, input.oninput = () => { input.setCustomValidity(""); rpState.nameEdited = true; }, d("wcPassport").onclick = () => rpMenu(1), d("rpStatus").onclick = showCard411, d("rpTask").onclick = d("rpMoney").onclick = () => rpMenu(0), d("rpTalk").hidden=true, d("rpStamp").onclick = () => rpStampHere(), d("rpClose").onclick = () => d("rpPanel").close(), d("rpPanel").onclose = () => {
       d("rpPanel").open || tJ();
     }, d("rpAction").onclick = () => d("rpWheel").hidden = !d("rpWheel").hidden, d("rpWheel").onclick = (e2) => {
       d("rpWheel").hidden = true, e2.target.dataset.emote && rpAct(+e2.target.dataset.emote);
-    }, d("rpTools").onclick = () => KE.classList.toggle("expandTools"), window.addEventListener("pagehide", rpSave), document.addEventListener("visibilitychange", () => {
-      document.hidden && rpSave();
+    }, d("rpTools").onclick = () => KE.classList.toggle("expandTools"), window.addEventListener("pagehide", () => { rpSave(); rpLumioNotify?.("flush"); }), document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { rpSave(); rpLumioNotify?.("flush"); }
     }), window.addEventListener("campus-photo", () => {
       MB() && rpDaily("pic");
     }), window.addEventListener("keydown", (e2) => {
@@ -15084,6 +15111,7 @@ float noise415(vec2 cell){
     const k=rpWhere();if(k<0)return WA("请到打卡点附近停稳");
     if(rpState.book[k])return WA("已打卡 · "+rpSites[k].label);
     rpState.book[k]=Date.now();rpGain(20,30);GA.play("travel");
+    rpLumioNotify?.("stamp",k);
     WA(Object.keys(rpState.book).length===5?"已集齐五枚校园印章":rpSites[k].label+" · 已打卡");
   }
   function rpFrame(dt){
@@ -15250,8 +15278,14 @@ float noise415(vec2 cell){
     lobby411();d("overview44").focus({preventScroll:true});
   };
   d("overview44").onclick=()=>{
-    rpState.name=d("rpName").value.trim()||rpState.name;
+    const nextName=d("rpName").value.trim();
+    if(nextName&&nextName!==rpState.name){rpState.name=nextName;rpState.nameEdited=true}
     rpState.spot=Number(d("start49").value);
+    if(rpHadLocal||rpLocalDirty||rpState.nameEdited){
+      rpState.updatedAt=Date.now();rpLocalDirty=true;
+      try{localStorage.setItem(rpKey,JSON.stringify(rpState)),rpCanSave=true}catch{rpCanSave=false}
+      if(!rpSuppressSync)rpLumioNotify?.("save");
+    }
     showOverview44();d("style44").focus({preventScroll:true});
   };
   d("wcStart").addEventListener("keydown",ev=>{
@@ -15259,6 +15293,225 @@ float noise415(vec2 cell){
   },true);
   d("lens44").onclick=()=>{ZB();uI(false);d("openLens").click()};
   showOverview44();
+
+  (()=>{
+    const WUCHENG_WS_ORIGIN="https://lumio-ws.lumiogames.cn/g/wucheng";
+    const WUCHENG_WS_URL=WUCHENG_WS_ORIGIN?WUCHENG_WS_ORIGIN.replace(/^https:/,"wss:")+"/ws":"";
+    let resolveReady;
+    const readyPromise=new Promise((r)=>{resolveReady=r});
+    let readySettled=false;
+    const settleReady=(val)=>{if(!readySettled){readySettled=true;resolveReady(val)}};
+    const bridgeState={
+      sdk:null,
+      connected:false,
+      signedIn:false,
+      profile:null,
+      saveStatus:"standalone",
+      cloudRevision:null,
+      unlockedAchievements:[],
+      requestProfileImpl:async()=>null,
+      getPlayersImpl:async()=>[],
+      syncSaveImpl:async()=>false
+    };
+    const readSoundSettings=()=>{
+      try{
+        const raw=JSON.parse(localStorage.getItem(DD));
+        if(raw&&Number.isFinite(raw.volume)&&raw.volume>=1&&raw.volume<=100){
+          return {volume:Math.round(raw.volume),muted:raw.muted===true};
+        }
+      }catch{}
+      const lv=Math.round(GA.level()*100);
+      return {volume:lv>0?lv:60,muted:lv<=0};
+    };
+    const getSnapshot=()=>{
+      const book={};
+      if(rpState?.book&&typeof rpState.book==="object"){
+        for(let i=0;i<5;i++){
+          const ts=Number(rpState.book[i]??rpState.book[String(i)]);
+          if(Number.isFinite(ts)&&ts>0)book[String(i)]=Math.floor(ts);
+        }
+      }
+      const done={};
+      if(rpState?.done&&typeof rpState.done==="object"){
+        for(const k of Object.keys(rpDailyText)){
+          if(rpState.done[k])done[k]=true;
+        }
+      }
+      const daily=Array.isArray(rpState?.daily)?rpState.daily.filter((k)=>Object.hasOwn(rpDailyText,k)).slice(0,3):[];
+      const style=Array.isArray(rpState?.style)&&rpState.style.length>=4
+        ?[Math.max(0,Math.min(3,Math.floor(Number(rpState.style[0])||0))),Math.max(0,Math.min(5,Math.floor(Number(rpState.style[1])||0))),Math.max(0,Math.min(4,Math.floor(Number(rpState.style[2])||0))),Math.max(0,Math.min(3,Math.floor(Number(rpState.style[3])||0)))]
+        :[0,2,0,0];
+      return {
+        v:1,
+        updatedAt:Number.isFinite(rpState?.updatedAt)&&rpState.updatedAt>0?Math.floor(rpState.updatedAt):Date.now(),
+        rp:{
+          id:/^\d{5}$/.test(rpState?.id)&&rpState.id!=="00000"?rpState.id:getResidentId(),
+          name:String(rpState?.name||"").trim().slice(0,10)||"阿宁",
+          nameEdited:Boolean(rpState?.nameEdited),
+          style,
+          money:Math.max(0,Math.floor(Number(rpState?.money)||0)),
+          xp:Math.max(0,Math.floor(Number(rpState?.xp)||0)),
+          energy:Math.max(0,Math.min(100,Math.round(Number(rpState?.energy??68)))),
+          step:Math.max(0,Math.min(5,Math.floor(Number(rpState?.step)||0))),
+          date:typeof rpState?.date==="string"?rpState.date.slice(0,16):rpDate(),
+          daily,
+          done,
+          book,
+          spot:Math.max(0,Math.min(7,Math.floor(Number(rpState?.spot)||0))),
+          registeredOn:typeof rpState?.registeredOn==="string"?rpState.registeredOn.slice(0,16):""
+        },
+        settings:{
+          weather:Number.isInteger(rA.value)&&ZI[rA.value]?rA.value:0,
+          sound:readSoundSettings()
+        }
+      };
+    };
+    const persistLocalOnly=()=>{
+      try{
+        localStorage.setItem(rpKey,JSON.stringify(rpState));
+        if(/^\d{5}$/.test(rpState.id)&&rpState.id!=="00000")localStorage.setItem("wcez41.resident.localId.v1",rpState.id);
+        rpCanSave=true;
+      }catch{
+        rpCanSave=false;
+      }
+    };
+    const applyMergedState=(merged)=>{
+      if(!merged?.rp||!rpState)return;
+      rpSuppressSync=true;
+      try{
+        const r=merged.rp;
+        rpState.id=r.id;
+        rpState.name=r.name;
+        rpState.nameEdited=Boolean(r.nameEdited);
+        rpState.style=[...r.style];
+        rpState.money=r.money;
+        rpState.xp=r.xp;
+        rpState.energy=r.energy;
+        rpState.step=r.step;
+        rpState.date=r.date;
+        rpState.daily=[...r.daily];
+        rpState.done={...r.done};
+        rpState.book={};
+        for(let i=0;i<5;i++){
+          const ts=r.book[String(i)];
+          if(Number.isFinite(ts)&&ts>0)rpState.book[i]=ts;
+        }
+        rpState.spot=r.spot;
+        if(r.registeredOn)rpState.registeredOn=r.registeredOn;
+        rpState.updatedAt=merged.updatedAt;
+        persistLocalOnly();
+        rpNewDay();
+        rpWallet();
+        if(rpPlaying){
+          rpApply();
+          refreshFace411?.();
+          const uniformEl=d("uniform");
+          if(uniformEl)uniformEl.selectedIndex=[0,2,1].indexOf(rpState.style[1]);
+        }
+        rpRefreshLobby?.();
+        if(d("card411")?.open){
+          yE("idName411",rpState.name);
+          yE("idNum411",rpState.id);
+          if(rpState.registeredOn)yE("idDate411",rpState.registeredOn.split("/").map(v=>v.padStart(2,"0")).join("."));
+        }
+        if(merged.settings){
+          const w=merged.settings.weather;
+          if(Number.isInteger(w)&&ZI[w]&&w!==rA.value)ND(w);
+          const snd=merged.settings.sound;
+          if(snd&&Number.isFinite(snd.volume)&&snd.volume>=1&&snd.volume<=100){
+            GA.change(Math.round(snd.volume));
+            if(snd.muted)GA.change(0);
+            yJ();
+          }
+        }
+      }finally{
+        rpSuppressSync=false;
+      }
+    };
+    const applyProfileNickname=(nickname)=>{
+      if(!rpState||rpState.nameEdited)return false;
+      const clean=String(nickname||"").trim().slice(0,10);
+      if(!clean||clean===rpState.name)return false;
+      rpState.name=clean;
+      if(rpPlaying||rpHadLocal||rpLocalDirty)persistLocalOnly();
+      rpWallet();
+      rpRefreshLobby?.();
+      if(d("card411")?.open)yE("idName411",rpState.name);
+      return true;
+    };
+    const setStorageStatus=(label)=>{
+      rpStorageNote=label||"";
+      yE("rpStorage",rpStorageLabel());
+    };
+    const getPlayerIdentity=()=>{
+      const sdk=bridgeState.sdk;
+      const sess=sdk&&!sdk.disposed?sdk.session:null;
+      const self=bridgeState.profile||sess?.self||null;
+      const signedIn=Boolean(sess?.signedIn);
+      const residentName=String(rpState?.name||"");
+      return Object.freeze({
+        mode:sess?(signedIn?"lumio":"lumio-guest"):"standalone",
+        signedIn,
+        playerId:self?.playerId||null,
+        nickname:self?.nickname||residentName,
+        avatarUrl:self?.avatar?.url||null,
+        profileGrant:self?.profileGrant||null,
+        residentId:String(rpState?.id||getResidentId()),
+        residentName
+      });
+    };
+    const getState=()=>Object.freeze({
+      mode:bridgeState.connected?(bridgeState.signedIn?"lumio":"lumio-guest"):"standalone",
+      connected:bridgeState.connected,
+      signedIn:bridgeState.signedIn,
+      saveStatus:bridgeState.saveStatus,
+      cloudRevision:bridgeState.cloudRevision,
+      unlockedAchievements:Object.freeze([...bridgeState.unlockedAchievements])
+    });
+    const publicBridge=Object.freeze({
+      get sdk(){return bridgeState.sdk},
+      get wsOrigin(){return WUCHENG_WS_ORIGIN},
+      get wsUrl(){return WUCHENG_WS_URL},
+      get ready(){return readyPromise},
+      isConnected:()=>bridgeState.connected,
+      isSignedIn:()=>Boolean(bridgeState.sdk&&!bridgeState.sdk.disposed&&bridgeState.sdk.session.signedIn),
+      getPlayerIdentity,
+      requestProfile:()=>bridgeState.requestProfileImpl(),
+      getPlayers:(playerIds)=>bridgeState.getPlayersImpl(playerIds),
+      syncSave:()=>bridgeState.syncSaveImpl(),
+      getState
+    });
+    Object.defineProperty(window,"WuchengLumio",{value:publicBridge,writable:false,configurable:false,enumerable:true});
+    const initSym=Symbol.for("wucheng.lumio.init");
+    let claimed=false;
+    Object.defineProperty(window,initSym,{
+      configurable:true,
+      enumerable:false,
+      value:()=>{
+        if(claimed)return null;
+        claimed=true;
+        delete window[initSym];
+        return {
+          hasLocalSave:()=>rpHadLocal,
+          isLocalDirty:()=>rpLocalDirty,
+          getSnapshot,
+          applyMergedState,
+          applyProfileNickname,
+          setStorageStatus,
+          setNotifier:(fn)=>{rpLumioNotify=typeof fn==="function"?fn:null},
+          updateBridge:(patch)=>{Object.assign(bridgeState,patch)},
+          settleReady:()=>settleReady(getState())
+        };
+      }
+    });
+    const fallbackStandalone=()=>{
+      if(claimed)return;
+      claimed=true;
+      try{delete window[initSym]}catch{}
+      settleReady(getState());
+    };
+    window.addEventListener("load",()=>{setTimeout(fallbackStandalone,1500)},{once:true});
+  })();
 })();
 
 </script>
@@ -15337,5 +15590,514 @@ float noise415(vec2 cell){
  setTimeout(()=>{if($("loading")&&!$("loading").hidden&&typeof townInflate==="function")$("loading").append(backup)},2500);
  window.addEventListener("keydown",ev=>{if(!sheet.hidden){ev.stopImmediatePropagation();if(ev.code==="Escape")back()}},true)
 })();
+</script>
+<script id="wuchengLumioSdk" type="module">
+import { connectLumioFromLaunch } from 'https://lumiogames.cn/sdk/v2.12.0/index.js';
+
+const SAVE_SLOT = 'resident';
+const SAVE_DEBOUNCE_MS = 1200;
+const STAMP_DEBOUNCE_MS = 300;
+const MAX_CONFLICT_RETRIES = 2;
+const STAMP_ACHIEVEMENTS = Object.freeze(['stamp_gate', 'stamp_axis', 'stamp_office', 'stamp_food', 'stamp_gym']);
+const ALL_STAMPS_ACHIEVEMENT = 'stamp_all_five';
+const DAILY_KEYS = Object.freeze(['wave', 'pic', 'cat', 'ride', 'walk']);
+
+const initSym = Symbol.for('wucheng.lumio.init');
+const claimHost = typeof window[initSym] === 'function' ? window[initSym] : null;
+const host = claimHost ? claimHost() : null;
+
+if (host) {
+  let sdk = null;
+  let cloudRevision = null;
+  let cloudReady = false;
+  let saveBlocked = false;
+  let saveTimer = 0;
+  let saveInFlight = false;
+  let saveQueued = false;
+  let lastSyncedKey = '';
+  let cachedProfile = null;
+  const unlockedAchievements = new Set();
+  const unlockingAchievements = new Set();
+
+  const parseDayNum = (str) => {
+    if (typeof str !== 'string') return 0;
+    const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(str.trim());
+    if (!m) return 0;
+    const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number.isFinite(t) ? Math.floor(t / 864e5) : 0;
+  };
+
+  const clampInt = (val, min, max, fallback) => {
+    const n = Math.floor(Number(val));
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+
+  const sanitizePayload = (raw, fallback) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const srcRp = raw.rp && typeof raw.rp === 'object' && !Array.isArray(raw.rp) ? raw.rp : null;
+    if (!srcRp) return null;
+    const baseRp = fallback.rp;
+    const styleSrc = Array.isArray(srcRp.style) && srcRp.style.length >= 4 ? srcRp.style : baseRp.style;
+    const book = {};
+    if (srcRp.book && typeof srcRp.book === 'object' && !Array.isArray(srcRp.book)) {
+      for (let i = 0; i < 5; i++) {
+        const ts = Number(srcRp.book[String(i)] ?? srcRp.book[i]);
+        if (Number.isFinite(ts) && ts > 0) book[String(i)] = Math.floor(ts);
+      }
+    }
+    const done = {};
+    if (srcRp.done && typeof srcRp.done === 'object' && !Array.isArray(srcRp.done)) {
+      for (const k of DAILY_KEYS) {
+        if (srcRp.done[k] === true) done[k] = true;
+      }
+    }
+    const daily = Array.isArray(srcRp.daily)
+      ? [...new Set(srcRp.daily.filter((k) => DAILY_KEYS.includes(k)))].slice(0, 3)
+      : [...baseRp.daily];
+    const srcSettings = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings) ? raw.settings : null;
+    const srcSound = srcSettings?.sound && typeof srcSettings.sound === 'object' && !Array.isArray(srcSettings.sound) ? srcSettings.sound : null;
+    return {
+      v: 1,
+      updatedAt: Number.isFinite(Number(raw.updatedAt)) && Number(raw.updatedAt) > 0 ? Math.floor(Number(raw.updatedAt)) : 0,
+      rp: {
+        id: /^\d{5}$/.test(srcRp.id) && srcRp.id !== '00000' ? srcRp.id : baseRp.id,
+        name: typeof srcRp.name === 'string' && srcRp.name.trim() ? srcRp.name.trim().slice(0, 10) : baseRp.name,
+        nameEdited: typeof srcRp.nameEdited === 'boolean' ? srcRp.nameEdited : false,
+        style: [
+          clampInt(styleSrc[0], 0, 3, baseRp.style[0]),
+          clampInt(styleSrc[1], 0, 5, baseRp.style[1]),
+          clampInt(styleSrc[2], 0, 4, baseRp.style[2]),
+          clampInt(styleSrc[3], 0, 3, baseRp.style[3]),
+        ],
+        money: clampInt(srcRp.money, 0, 1e9, baseRp.money),
+        xp: clampInt(srcRp.xp, 0, 1e9, baseRp.xp),
+        energy: clampInt(srcRp.energy, 0, 100, baseRp.energy),
+        step: clampInt(srcRp.step, 0, 5, baseRp.step),
+        date: typeof srcRp.date === 'string' && parseDayNum(srcRp.date) > 0 ? srcRp.date.trim().slice(0, 16) : baseRp.date,
+        daily,
+        done,
+        book,
+        spot: clampInt(srcRp.spot, 0, 7, baseRp.spot),
+        registeredOn: typeof srcRp.registeredOn === 'string' && parseDayNum(srcRp.registeredOn) > 0 ? srcRp.registeredOn.trim().slice(0, 16) : '',
+      },
+      settings: {
+        weather: clampInt(srcSettings?.weather, 0, 3, fallback.settings.weather),
+        sound: {
+          volume: clampInt(srcSound?.volume, 1, 100, fallback.settings.sound.volume),
+          muted: typeof srcSound?.muted === 'boolean' ? srcSound.muted : fallback.settings.sound.muted,
+        },
+      },
+    };
+  };
+
+  const payloadContentKey = (p) => JSON.stringify({ rp: p.rp, settings: p.settings });
+
+  const mergeResidentPayloads = (local, cloud, opts = {}) => {
+    const freshDevice = !opts.localHadSaved && !opts.localDirty;
+    if (freshDevice) {
+      return {
+        v: 1,
+        updatedAt: Math.max(cloud.updatedAt, Date.now()),
+        rp: structuredClone(cloud.rp),
+        settings: structuredClone(cloud.settings),
+      };
+    }
+    const cloudNewer = opts.preferCloud
+      ? cloud.updatedAt >= local.updatedAt
+      : cloud.updatedAt > local.updatedAt;
+    const primary = cloudNewer ? cloud : local;
+    const secondary = cloudNewer ? local : cloud;
+
+    const book = {};
+    for (let i = 0; i < 5; i++) {
+      const k = String(i);
+      const a = local.rp.book[k];
+      const b = cloud.rp.book[k];
+      if (a && b) book[k] = Math.min(a, b);
+      else if (a || b) book[k] = a || b;
+    }
+
+    const localDay = parseDayNum(local.rp.date);
+    const cloudDay = parseDayNum(cloud.rp.date);
+    let date, daily, done;
+    if (localDay > cloudDay) {
+      date = local.rp.date;
+      daily = [...local.rp.daily];
+      done = { ...local.rp.done };
+    } else if (cloudDay > localDay) {
+      date = cloud.rp.date;
+      daily = [...cloud.rp.daily];
+      done = { ...cloud.rp.done };
+    } else {
+      date = primary.rp.date || secondary.rp.date;
+      daily = primary.rp.daily.length ? [...primary.rp.daily] : [...secondary.rp.daily];
+      done = { ...cloud.rp.done, ...local.rp.done };
+    }
+
+    const regA = parseDayNum(local.rp.registeredOn);
+    const regB = parseDayNum(cloud.rp.registeredOn);
+    let registeredOn = '';
+    if (regA && regB) registeredOn = regA <= regB ? local.rp.registeredOn : cloud.rp.registeredOn;
+    else registeredOn = local.rp.registeredOn || cloud.rp.registeredOn || '';
+
+    let name = primary.rp.name;
+    let nameEdited = primary.rp.nameEdited;
+    if (local.rp.nameEdited && !cloud.rp.nameEdited) {
+      name = local.rp.name;
+      nameEdited = true;
+    } else if (cloud.rp.nameEdited && !local.rp.nameEdited) {
+      name = cloud.rp.name;
+      nameEdited = true;
+    }
+
+    return {
+      v: 1,
+      updatedAt: Math.max(Date.now(), (local.updatedAt || 0) + 1, (cloud.updatedAt || 0) + 1),
+      rp: {
+        id: primary.rp.id || secondary.rp.id,
+        name,
+        nameEdited,
+        style: [...primary.rp.style],
+        money: Math.max(local.rp.money, cloud.rp.money),
+        xp: Math.max(local.rp.xp, cloud.rp.xp),
+        energy: primary.rp.energy,
+        step: Math.max(local.rp.step, cloud.rp.step),
+        date,
+        daily,
+        done,
+        book,
+        spot: primary.rp.spot,
+        registeredOn,
+      },
+      settings: structuredClone(primary.settings),
+    };
+  };
+
+  const canCloudSave = () =>
+    Boolean(sdk && !sdk.disposed && sdk.session.signedIn && sdk.session.capabilities.save === 'available' && !saveBlocked);
+
+  const canAchievements = () =>
+    Boolean(sdk && !sdk.disposed && sdk.session.signedIn && sdk.session.capabilities.achievement === 'available');
+
+  const updateBridgeSnapshot = (extra = {}) => {
+    const sess = sdk && !sdk.disposed ? sdk.session : null;
+    host.updateBridge({
+      sdk: sdk && !sdk.disposed ? sdk : null,
+      connected: Boolean(sess),
+      signedIn: Boolean(sess?.signedIn),
+      profile: cachedProfile,
+      cloudRevision,
+      unlockedAchievements: [...unlockedAchievements],
+      ...extra,
+    });
+  };
+
+  const syncAchievementsFromBook = async (book) => {
+    if (!canAchievements() || !book) return;
+    const targets = [];
+    let count = 0;
+    for (let i = 0; i < STAMP_ACHIEVEMENTS.length; i++) {
+      if (book[String(i)] || book[i]) {
+        count++;
+        targets.push(STAMP_ACHIEVEMENTS[i]);
+      }
+    }
+    if (count === STAMP_ACHIEVEMENTS.length) targets.push(ALL_STAMPS_ACHIEVEMENT);
+    for (const id of targets) {
+      if (unlockedAchievements.has(id) || unlockingAchievements.has(id)) continue;
+      unlockingAchievements.add(id);
+      try {
+        const res = await sdk.achievements.unlock(id);
+        if (res.ok) {
+          unlockedAchievements.add(id);
+          updateBridgeSnapshot();
+        }
+      } catch {
+      } finally {
+        unlockingAchievements.delete(id);
+      }
+    }
+  };
+
+  const hydrateAchievements = async () => {
+    if (!canAchievements()) return;
+    try {
+      const res = await sdk.achievements.list();
+      if (res.ok) {
+        for (const item of res.value) {
+          if (item.unlockedAt !== null) unlockedAchievements.add(item.achievement);
+        }
+        updateBridgeSnapshot();
+      }
+    } catch {
+    }
+    await syncAchievementsFromBook(host.getSnapshot().rp.book);
+  };
+
+  const flushCloudSave = async () => {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = 0;
+    }
+    if (!canCloudSave() || !cloudReady) return false;
+    if (saveInFlight) {
+      saveQueued = true;
+      return false;
+    }
+    saveInFlight = true;
+    try {
+      let attempts = 0;
+      while (attempts <= MAX_CONFLICT_RETRIES) {
+        if (!canCloudSave()) return false;
+        const payload = host.getSnapshot();
+        const key = payloadContentKey(payload);
+        if (key === lastSyncedKey && cloudRevision !== null) return true;
+        const res = await sdk.save.write(SAVE_SLOT, payload, { expectedRevision: cloudRevision });
+        if (!res.ok) {
+          const code = res.failure?.code || '';
+          if (code === 'platform.not_granted' || code === 'platform.game-services.not_signed_in' || code === 'platform.bridge_disposed') {
+            saveBlocked = true;
+            updateBridgeSnapshot({ saveStatus: 'unavailable' });
+          }
+          return false;
+        }
+        if ('conflict' in res.value) {
+          const conflictSlot = res.value.conflict;
+          cloudRevision = conflictSlot.revision;
+          const cloudParsed = sanitizePayload(conflictSlot.value, payload);
+          if (cloudParsed) {
+            const merged = mergeResidentPayloads(host.getSnapshot(), cloudParsed, {
+              localHadSaved: true,
+              localDirty: true,
+              preferCloud: true,
+            });
+            host.applyMergedState(merged);
+            void syncAchievementsFromBook(merged.rp.book);
+          }
+          updateBridgeSnapshot({ saveStatus: 'synced' });
+          attempts++;
+          if (attempts > MAX_CONFLICT_RETRIES) {
+            try {
+              const reread = await sdk.save.read(SAVE_SLOT);
+              if (reread.ok) {
+                cloudRevision = reread.value?.revision ?? null;
+                const latestCloud = sanitizePayload(reread.value?.value, host.getSnapshot());
+                if (latestCloud) {
+                  const merged = mergeResidentPayloads(host.getSnapshot(), latestCloud, {
+                    localHadSaved: true,
+                    localDirty: true,
+                    preferCloud: true,
+                  });
+                  host.applyMergedState(merged);
+                  void syncAchievementsFromBook(merged.rp.book);
+                }
+              }
+            } catch {
+            }
+            return false;
+          }
+          continue;
+        }
+        cloudRevision = res.value.revision;
+        lastSyncedKey = key;
+        host.setStorageStatus('Lumio 云存档已同步');
+        updateBridgeSnapshot({ saveStatus: 'synced' });
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      saveInFlight = false;
+      if (saveQueued) {
+        saveQueued = false;
+        if (canCloudSave() && cloudReady) {
+          saveTimer = setTimeout(() => { void flushCloudSave(); }, SAVE_DEBOUNCE_MS);
+        }
+      }
+    }
+  };
+
+  const scheduleCloudSave = (delayMs = SAVE_DEBOUNCE_MS) => {
+    if (!canCloudSave() || !cloudReady) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { void flushCloudSave(); }, delayMs);
+  };
+
+  const syncProfile = async (interactive) => {
+    if (!sdk || sdk.disposed || !sdk.session.signedIn) return null;
+    const maybeSyncNickname = (nick, grant) => {
+      if (grant === 'denied') return;
+      if (host.applyProfileNickname(nick) && (cloudRevision !== null || host.hasLocalSave() || host.isLocalDirty())) {
+        scheduleCloudSave();
+      }
+    };
+    const self = sdk.session.self;
+    if (self.profileGrant === 'always' || self.profileGrant === 'once') {
+      try {
+        const res = await sdk.players.get([self.playerId]);
+        if (res.ok && res.value.length > 0) {
+          cachedProfile = res.value[0];
+          maybeSyncNickname(cachedProfile.nickname, cachedProfile.profileGrant);
+          updateBridgeSnapshot();
+          return cachedProfile;
+        }
+      } catch {
+      }
+      cachedProfile = self;
+      maybeSyncNickname(self.nickname, self.profileGrant);
+      updateBridgeSnapshot();
+      return self;
+    }
+    if (!interactive && self.profileGrant === 'denied') {
+      cachedProfile = self;
+      updateBridgeSnapshot();
+      return self;
+    }
+    if (sdk.session.capabilities['identity.profile'] !== 'available') {
+      cachedProfile = self;
+      updateBridgeSnapshot();
+      return self;
+    }
+    try {
+      const res = await sdk.players.requestProfile();
+      if (res.ok) {
+        cachedProfile = res.value;
+        maybeSyncNickname(cachedProfile.nickname, cachedProfile.profileGrant);
+        updateBridgeSnapshot();
+        return cachedProfile;
+      }
+    } catch {
+    }
+    cachedProfile = sdk.session.self;
+    updateBridgeSnapshot();
+    return null;
+  };
+
+  const hydrateSignedInSession = async () => {
+    if (!sdk || sdk.disposed || !sdk.session.signedIn) {
+      cloudReady = false;
+      cloudRevision = null;
+      cachedProfile = sdk && !sdk.disposed ? sdk.session.self : null;
+      host.setStorageStatus(sdk && !sdk.disposed ? '游客模式 · 本机自动存档' : '');
+      updateBridgeSnapshot({ saveStatus: sdk && !sdk.disposed ? 'guest' : 'standalone' });
+      return;
+    }
+
+    saveBlocked = false;
+    if (sdk.session.capabilities.save === 'available') {
+      try {
+        const readRes = await sdk.save.read(SAVE_SLOT);
+        if (readRes.ok) {
+          cloudRevision = readRes.value?.revision ?? null;
+          cloudReady = true;
+          const localSnap = host.getSnapshot();
+          const cloudParsed = sanitizePayload(readRes.value?.value, localSnap);
+          if (cloudParsed) {
+            const merged = mergeResidentPayloads(localSnap, cloudParsed, {
+              localHadSaved: host.hasLocalSave(),
+              localDirty: host.isLocalDirty(),
+              preferCloud: false,
+            });
+            host.applyMergedState(merged);
+            const cloudKey = payloadContentKey(cloudParsed);
+            const mergedKey = payloadContentKey(merged);
+            lastSyncedKey = cloudKey;
+            host.setStorageStatus('Lumio 云存档已同步');
+            updateBridgeSnapshot({ saveStatus: 'synced' });
+            if (mergedKey !== cloudKey) scheduleCloudSave(SAVE_DEBOUNCE_MS);
+          } else {
+            host.setStorageStatus('Lumio 云存档已连接');
+            updateBridgeSnapshot({ saveStatus: 'ready' });
+            if (host.hasLocalSave() || host.isLocalDirty()) scheduleCloudSave(SAVE_DEBOUNCE_MS);
+          }
+        } else {
+          cloudReady = false;
+          if (readRes.failure?.code === 'platform.not_granted' || readRes.failure?.code === 'platform.game-services.not_signed_in') {
+            saveBlocked = true;
+          }
+          host.setStorageStatus('本机自动存档');
+          updateBridgeSnapshot({ saveStatus: 'unavailable' });
+        }
+      } catch {
+        cloudReady = false;
+        host.setStorageStatus('本机自动存档');
+        updateBridgeSnapshot({ saveStatus: 'unavailable' });
+      }
+    } else {
+      cloudReady = false;
+      host.setStorageStatus('本机自动存档');
+      updateBridgeSnapshot({ saveStatus: 'unavailable' });
+    }
+
+    await syncProfile(false);
+    await hydrateAchievements();
+  };
+
+  host.setNotifier((event, detail) => {
+    if (event === 'stamp') {
+      void syncAchievementsFromBook(host.getSnapshot().rp.book);
+      scheduleCloudSave(STAMP_DEBOUNCE_MS);
+    } else if (event === 'save' || event === 'settings') {
+      scheduleCloudSave(SAVE_DEBOUNCE_MS);
+    } else if (event === 'flush') {
+      void flushCloudSave();
+    }
+  });
+
+  host.updateBridge({
+    requestProfileImpl: () => syncProfile(true),
+    getPlayersImpl: async (playerIds) => {
+      if (!sdk || sdk.disposed || !Array.isArray(playerIds) || !playerIds.length) return [];
+      try {
+        const res = await sdk.players.get(playerIds);
+        return res.ok ? res.value : [];
+      } catch {
+        return [];
+      }
+    },
+    syncSaveImpl: () => flushCloudSave(),
+  });
+
+  (async () => {
+    try {
+      sdk = await connectLumioFromLaunch();
+    } catch {
+      sdk = null;
+      updateBridgeSnapshot({ saveStatus: 'standalone' });
+      host.settleReady();
+      return;
+    }
+
+    let wasSignedIn = sdk.session.signedIn;
+    sdk.onSessionChange((nextSession) => {
+      cachedProfile = nextSession.self;
+      const nowSignedIn = Boolean(nextSession.signedIn);
+      updateBridgeSnapshot();
+      if (nowSignedIn && !wasSignedIn) {
+        wasSignedIn = true;
+        void hydrateSignedInSession();
+      } else if (!nowSignedIn && wasSignedIn) {
+        wasSignedIn = false;
+        cloudReady = false;
+        cloudRevision = null;
+        unlockedAchievements.clear();
+        host.setStorageStatus('游客模式 · 本机自动存档');
+        updateBridgeSnapshot({ saveStatus: 'guest' });
+      }
+    });
+    sdk.onDisposed(() => {
+      cloudReady = false;
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = 0;
+      }
+      updateBridgeSnapshot({ saveStatus: 'disconnected' });
+    });
+
+    await hydrateSignedInSession();
+    host.settleReady();
+  })();
+}
 </script>
 </body></html>
